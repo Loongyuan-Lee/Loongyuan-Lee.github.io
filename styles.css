@@ -1,0 +1,1290 @@
+/* ==========================================================================
+   Single-Screen Obsidian Backdrop:
+   Left Swaying Flora + Center Vector Crest + Right Fluid Fish Loop
+   ========================================================================== */
+
+:root {
+  --bg: #070609;
+  --gold: #d4b475;
+  --gold-bright: #edd7a4;
+  --gold-muted: #8c7448;
+
+  --text-ivory: #f3ede2;
+
+  --crest-t: 0.8;
+  --crest-x: 50%;
+  --crest-y: 34%;
+
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-crest: "Cinzel", Georgia, "Times New Roman", serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background-color: var(--bg);
+  color: var(--text-ivory);
+  font-family: var(--font-display);
+  font-size: 16px;
+  color-scheme: dark;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  overflow-x: clip;
+  overflow-y: auto;
+}
+
+@media (min-height: 480px) {
+  html,
+  body {
+    overflow: hidden;
+  }
+}
+
+::selection {
+  background-color: rgba(212, 180, 117, 0.24);
+  color: var(--text-ivory);
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Background Atmosphere, Left Flora & Canvas
+   ========================================================================== */
+
+.stage-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ambient-halo {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 44% 58% at 14% 48%,
+      rgba(93, 131, 111, 0.09) 0%,
+      rgba(212, 180, 117, 0.045) 48%,
+      transparent 80%
+    ),
+    radial-gradient(
+      ellipse 44% 62% at 86% 52%,
+      rgba(212, 180, 117, 0.08) 0%,
+      rgba(120, 145, 165, 0.04) 52%,
+      transparent 82%
+    );
+}
+
+.ambient-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+/* Environmental Light Radiating Outward from the Crest */
+.crest-spill {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle 36vw at var(--crest-x) var(--crest-y),
+      rgba(237, 215, 164, calc(0.035 + var(--crest-t) * 0.145)) 0%,
+      rgba(212, 180, 117, calc(0.02 + var(--crest-t) * 0.085)) 32%,
+      rgba(24, 48, 37, calc(0.025 + var(--crest-t) * 0.075)) 56%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 78vw 72vh at var(--crest-x) var(--crest-y),
+      rgba(212, 180, 117, calc(0.015 + var(--crest-t) * 0.06)) 0%,
+      rgba(212, 180, 117, calc(0.005 + var(--crest-t) * 0.025)) 48%,
+      transparent 88%
+    );
+}
+
+.flora-layer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(88vw, 70vh);
+  opacity: calc(0.76 + var(--crest-t) * 0.28);
+  filter: brightness(calc(0.84 + var(--crest-t) * 0.34));
+  mask-image: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.88) 58%,
+    rgba(0, 0, 0, 0.28) 84%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.88) 58%,
+    rgba(0, 0, 0, 0.28) 84%,
+    transparent 100%
+  );
+}
+
+.flora-svg {
+  height: 100%;
+  width: auto;
+  display: block;
+}
+
+.flora-sway-main {
+  transform-origin: 20px 890px;
+  animation: sway-main 6.8s ease-in-out infinite;
+}
+
+.flora-sway-reeds {
+  transform-origin: 45px 905px;
+  animation: sway-reeds 5.2s ease-in-out infinite;
+}
+
+.flora-sway-top {
+  transform-origin: 95px 0px;
+  animation: sway-top 6.2s ease-in-out infinite;
+}
+
+.blossom-nod {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blossom-nod 4.6s ease-in-out infinite;
+}
+
+.blossom-nod-alt {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blossom-nod 5.4s ease-in-out -2.1s infinite;
+}
+
+.leaf-flutter {
+  transform-box: fill-box;
+  transform-origin: 20% 85%;
+  animation: leaf-flutter 4.4s ease-in-out infinite;
+}
+
+.leaf-flutter-alt {
+  transform-box: fill-box;
+  transform-origin: 15% 50%;
+  animation: leaf-flutter 5.1s ease-in-out -1.8s infinite;
+}
+
+@keyframes sway-main {
+  0%,
+  100% {
+    transform: rotate(-0.8deg) translateX(0px);
+  }
+  50% {
+    transform: rotate(2.4deg) translateX(7px);
+  }
+}
+
+@keyframes sway-reeds {
+  0%,
+  100% {
+    transform: rotate(0.9deg);
+  }
+  50% {
+    transform: rotate(-2.9deg);
+  }
+}
+
+@keyframes sway-top {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(3.4deg);
+  }
+}
+
+@keyframes blossom-nod {
+  0%,
+  100% {
+    transform: rotate(-3deg) scale(1);
+  }
+  50% {
+    transform: rotate(3.6deg) scale(1.035);
+  }
+}
+
+@keyframes leaf-flutter {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(3.5deg);
+  }
+}
+
+.nature-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ==========================================================================
+   Centered Composition (Vector Crest Backdrop + Pure Core Trio)
+   ========================================================================== */
+
+.stage-main {
+  position: relative;
+  z-index: 2;
+  min-height: 100%;
+  padding: clamp(0.75rem, 2.2vh, 1.5rem) 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.center-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: clamp(0.65rem, 2.3vh, 1.65rem);
+  transform: translateY(-0.8vh);
+}
+
+/* Pure Vector Cassell College Crest as Interactive Light Source */
+.crest-backdrop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.crest-aura {
+  position: absolute;
+  width: calc(145% + var(--crest-t) * 42%);
+  height: calc(145% + var(--crest-t) * 42%);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle closest-side,
+    rgba(237, 215, 164, calc(0.06 + var(--crest-t) * 0.2)) 0%,
+    rgba(212, 180, 117, calc(0.03 + var(--crest-t) * 0.11)) 38%,
+    rgba(22, 46, 35, calc(0.18 + var(--crest-t) * 0.22)) 68%,
+    transparent 97%
+  );
+  animation: aura-breathe 7.5s ease-in-out infinite;
+}
+
+.crest-core-light {
+  position: absolute;
+  width: 96%;
+  height: 96%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle closest-side at 50% 48%,
+    rgba(237, 215, 164, calc(0.04 + var(--crest-t) * 0.22)) 0%,
+    rgba(212, 180, 117, calc(0.02 + var(--crest-t) * 0.1)) 60%,
+    transparent 96%
+  );
+}
+
+.crest-hit {
+  position: absolute;
+  inset: 2%;
+  z-index: 1;
+  border-radius: 50%;
+  pointer-events: auto;
+  cursor: ns-resize;
+  border: 1px solid rgba(237, 215, 164, 0);
+  transition: border-color 280ms ease, box-shadow 280ms ease;
+}
+
+.crest-backdrop.is-magma-ready .crest-hit {
+  cursor: pointer;
+  touch-action: none;
+}
+
+.crest-backdrop.is-charging .crest-hit {
+  cursor: grabbing;
+}
+
+.crest-backdrop.is-magma-charged .crest-aura {
+  background: radial-gradient(
+    circle closest-side,
+    rgba(255, 168, 86, calc(0.18 + var(--crest-charge, 0) * 0.28)) 0%,
+    rgba(232, 74, 22, calc(0.16 + var(--crest-charge, 0) * 0.24)) 42%,
+    rgba(116, 20, 10, calc(0.24 + var(--crest-charge, 0) * 0.24)) 70%,
+    transparent 97%
+  );
+}
+
+.crest-backdrop.is-magma-charged .crest-core-light {
+  background: radial-gradient(
+    circle closest-side at 50% 52%,
+    rgba(255, 184, 96, calc(0.2 + var(--crest-charge, 0) * 0.32)) 0%,
+    rgba(218, 58, 16, calc(0.14 + var(--crest-charge, 0) * 0.22)) 62%,
+    transparent 96%
+  );
+}
+
+.crest-backdrop.is-magma-ready .crest-hit:hover {
+  border-color: rgba(255, 134, 52, 0.34);
+  box-shadow: 0 0 34px rgba(255, 92, 24, calc(0.22 + var(--crest-charge, 0) * 0.38));
+}
+
+/* Peeking Cat Clinging to Top Rim of Crest */
+.crest-cat-back {
+  position: absolute;
+  z-index: 0;
+  top: -11.5%;
+  left: 50%;
+  width: 31%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition:
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 460ms ease,
+    visibility 460ms ease;
+}
+
+.crest-cat-back.is-hidden-cat {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-50%) translateY(34%);
+}
+
+.crest-cat-back.is-alert {
+  transform: translateX(-50%) translateY(-5%);
+}
+
+.crest-cat-back.is-gone,
+.crest-cat-paws.is-gone {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 160ms ease, visibility 160ms ease;
+}
+
+.crest-cat-back-svg,
+.crest-cat-paws-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.crest-cat-paws {
+  position: absolute;
+  z-index: 3;
+  top: -1.8%;
+  left: 50%;
+  width: 31%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  filter: brightness(calc(0.76 + var(--crest-t) * 0.28));
+  transition:
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 460ms ease,
+    visibility 460ms ease;
+}
+
+.crest-cat-paws.is-hidden-cat {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-50%) translateY(24%);
+}
+
+.crest-cat-paws.is-alert {
+  transform: translateX(-50%) translateY(-2%);
+}
+
+.cat-eyes-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cat-blink 4.8s ease-in-out infinite;
+}
+
+@keyframes cat-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+
+.crest-hit:hover {
+  border-color: rgba(237, 215, 164, 0.16);
+  box-shadow: 0 0 28px rgba(237, 215, 164, calc(0.08 + var(--crest-t) * 0.14));
+}
+
+@keyframes aura-breathe {
+  0%,
+  100% {
+    opacity: 0.84;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+.crest-svg {
+  position: relative;
+  z-index: 2;
+  width: clamp(175px, 38vh, 348px);
+  height: clamp(175px, 38vh, 348px);
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+  opacity: calc(0.78 + var(--crest-t) * 0.22);
+  filter: brightness(calc(0.58 + var(--crest-t) * 0.68));
+  transform-origin: 50% 50%;
+  will-change: transform, filter;
+}
+
+.crest-backdrop.is-magma-charged .crest-svg {
+  opacity: 1;
+  filter: brightness(calc(0.86 + var(--crest-t) * 0.24 + var(--crest-charge, 0) * 0.32))
+    drop-shadow(0 0 calc(16px + var(--crest-charge, 0) * 32px) rgba(255, 86, 20, calc(0.32 + var(--crest-charge, 0) * 0.5)));
+}
+
+.crest-magma-stain {
+  opacity: var(--magma-t, 0);
+  mix-blend-mode: screen;
+}
+
+.crest-magma-cracks {
+  opacity: var(--crack-vis, 0);
+}
+
+.crest-magma-cracks .crack-seg {
+  stroke-dasharray: 100;
+  stroke-dashoffset: var(--crack-offset, 100);
+}
+
+.crest-magma-cracks .crack-veins {
+  opacity: calc(0.78 + var(--crest-charge, 0) * 0.22);
+  filter: drop-shadow(0 0 calc(3px + var(--crest-charge, 0) * 10px) rgba(255, 132, 38, 0.88));
+}
+
+.crest-magma-cracks .crack-stress {
+  opacity: calc(var(--crest-charge, 0) * 0.96);
+}
+
+.crest-seafood-btn {
+  pointer-events: all;
+  cursor: pointer;
+  outline: none;
+  transition: opacity 220ms ease;
+}
+
+.crest-seafood-art {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 200ms ease, filter 200ms ease;
+}
+
+.crest-seafood-btn:hover .crest-seafood-art,
+.crest-seafood-btn:focus-visible .crest-seafood-art {
+  transform: scale(1.14);
+  filter: drop-shadow(0 0 8px rgba(244, 224, 174, 0.72));
+}
+
+.crest-seafood-btn.is-wiggling-1 .crest-seafood-art {
+  animation: seafood-wiggle-1 420ms ease-in-out;
+}
+
+.crest-seafood-btn.is-wiggling-2 .crest-seafood-art {
+  animation: seafood-wiggle-2 460ms ease-in-out;
+}
+
+.crest-seafood-btn.is-wiggling-3 .crest-seafood-art {
+  animation: seafood-wiggle-3 520ms ease-in-out;
+}
+
+.crest-seafood-btn.is-fallen {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes seafood-wiggle-1 {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-14deg) scale(1.08); }
+  55% { transform: rotate(12deg) scale(1.06); }
+  80% { transform: rotate(-6deg); }
+}
+
+@keyframes seafood-wiggle-2 {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-22deg) scale(1.12); }
+  45% { transform: rotate(20deg) scale(1.1); }
+  70% { transform: rotate(-15deg) scale(1.06); }
+  88% { transform: rotate(9deg); }
+}
+
+@keyframes seafood-wiggle-3 {
+  0%, 100% { transform: rotate(0deg); }
+  16% { transform: rotate(-28deg) translateY(-3px) scale(1.16); }
+  36% { transform: rotate(26deg) translateY(2px) scale(1.14); }
+  56% { transform: rotate(-22deg) translateY(-2px) scale(1.12); }
+  76% { transform: rotate(18deg) scale(1.08); }
+  90% { transform: rotate(-10deg); }
+}
+
+/* Foreground Core: Pure Circular Avatar, Name, Signature */
+.identity {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.medallion {
+  position: relative;
+  width: clamp(66px, 11vh, 90px);
+  height: clamp(66px, 11vh, 90px);
+  border-radius: 50%;
+  padding: 2px;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: linear-gradient(
+    145deg,
+    rgba(237, 215, 164, calc(0.68 + var(--crest-t) * 0.3)),
+    rgba(140, 116, 72, calc(0.28 + var(--crest-t) * 0.22)) 55%,
+    rgba(237, 215, 164, calc(0.5 + var(--crest-t) * 0.28))
+  );
+  box-shadow:
+    0 -6px calc(18px + var(--crest-t) * 24px) rgba(237, 215, 164, calc(0.08 + var(--crest-t) * 0.22)),
+    0 0 calc(22px + var(--crest-t) * 26px) rgba(212, 180, 117, calc(0.08 + var(--crest-t) * 0.16));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms ease,
+    background 320ms ease;
+}
+
+.medallion.is-vacant {
+  background: transparent;
+  box-shadow: none;
+}
+
+.medallion-ghost {
+  position: absolute;
+  inset: -12% -14%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.86);
+  transition: opacity 340ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.medallion.is-vacant .medallion-ghost {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.longevity-lock-wrap {
+  position: relative;
+  width: 96px;
+  height: 66px;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  filter: drop-shadow(0 0 12px rgba(154, 92, 58, 0.32));
+  transition: filter 260ms ease;
+}
+
+.medallion.is-vacant .longevity-lock-wrap {
+  pointer-events: auto;
+}
+
+.longevity-lock-wrap.is-near-keyhole {
+  filter: drop-shadow(0 0 18px rgba(214, 150, 96, 0.78));
+}
+
+.longevity-lock-wrap.is-near-keyhole .lock-keyhole-glow {
+  opacity: 0.95;
+}
+
+.lock-keyhole-glow {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.lock-shackle {
+  transform-box: fill-box;
+  transform-origin: 18% 50%;
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.longevity-lock-wrap.is-unlocked .lock-shackle {
+  transform: translate(14px, -4px) rotate(-7deg);
+}
+
+.longevity-lock-wrap.is-activated {
+  filter: drop-shadow(0 0 18px rgba(255, 108, 36, 0.78));
+}
+
+.longevity-lock-wrap.is-activated .lock-keyhole-glow {
+  opacity: 0.98;
+}
+
+/* Twin Parallel Bronze Conduits + Molten Magma Overlay */
+.conduit-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 3;
+  pointer-events: none;
+  overflow: visible;
+  will-change: transform, opacity;
+}
+
+.conduit-casing,
+.conduit-trim,
+.conduit-trough {
+  stroke-dasharray: 100;
+  stroke-dashoffset: var(--pipe-offset, 100);
+}
+
+.conduit-rim {
+  opacity: var(--pipe-rim-op, 0);
+}
+
+.conduit-magma-aura,
+.conduit-magma-core {
+  stroke-dasharray: 100;
+  stroke-dashoffset: var(--magma-offset, 100);
+}
+
+.conduit-magma-aura {
+  opacity: calc(0.4 + var(--magma-flow-on, 0) * 0.45 + var(--crest-charge, 0) * 0.15);
+  filter: drop-shadow(0 0 calc(6px + var(--crest-charge, 0) * 14px) rgba(255, 86, 18, 0.8));
+}
+
+.conduit-magma-pulse {
+  opacity: var(--magma-flow-on, 0);
+  animation: conduit-lava-rise 0.82s linear infinite;
+}
+
+@keyframes conduit-lava-rise {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.conduit-collar {
+  opacity: var(--pipe-rim-op, 0);
+}
+
+.conduit-port-glow {
+  opacity: calc(var(--magma-flow-on, 0) * (0.68 + var(--crest-charge, 0) * 0.32));
+}
+
+/* Synchronized Cataclysm Collapse Overrides */
+.cataclysm-body-piece {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  bottom: auto !important;
+  right: auto !important;
+  margin: 0 !important;
+  transition: none !important;
+  pointer-events: none !important;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+.crest-backdrop.cataclysm-body-piece {
+  z-index: 7;
+}
+
+.longevity-lock-wrap.cataclysm-body-piece,
+.name-reveal.cataclysm-body-piece,
+.center-signature.cataclysm-body-piece {
+  z-index: 6;
+}
+
+.sanctuary-ledge.cataclysm-body-piece {
+  z-index: 4;
+}
+
+.longevity-lock-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.classical-key {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 66px;
+  height: 28px;
+  z-index: 9;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 0 8px rgba(182, 114, 72, 0.5));
+}
+
+.classical-key.is-dragging {
+  cursor: grabbing;
+  filter: drop-shadow(0 0 15px rgba(220, 158, 102, 0.85));
+}
+
+.classical-key svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.medallion:not(.is-vacant):has(.medallion-link:hover) {
+  transform: scale(1.045);
+  box-shadow:
+    0 -6px calc(24px + var(--crest-t) * 26px) rgba(237, 215, 164, calc(0.18 + var(--crest-t) * 0.26)),
+    0 0 calc(30px + var(--crest-t) * 28px) rgba(212, 180, 117, calc(0.2 + var(--crest-t) * 0.2));
+}
+
+.medallion-link {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  clip-path: circle(50% at 50% 50%);
+  overflow: hidden;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+}
+
+.medallion-link.is-fallen-rolling {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 7;
+  margin: 0;
+  width: clamp(66px, 11vh, 90px);
+  height: clamp(66px, 11vh, 90px);
+  border: 2px solid rgba(237, 215, 164, 0.8);
+  will-change: transform;
+}
+
+.medallion-link:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 4px;
+}
+
+.medallion-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  background-color: #110f15;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  filter: contrast(1.03) saturate(0.94);
+  transition: filter 260ms ease;
+}
+
+.medallion-link:hover .medallion-img {
+  filter: contrast(1.05) saturate(0.98) brightness(1.06);
+}
+
+.medallion-fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #1d1924, #0a090d);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-crest);
+  font-size: 1.4rem;
+  letter-spacing: 0.12em;
+  color: var(--gold-bright);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ==========================================================================
+   Peelable Disguise Name (Loongyuan Lee -> Li Haolong)
+   ========================================================================== */
+
+.name-reveal {
+  --peel: 0;
+  --cut: calc((1 - var(--peel)) * 100%);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  margin: clamp(0.45rem, 1.4vh, 0.85rem) 0 -0.18em;
+  cursor: text;
+  touch-action: none;
+}
+
+/* Generous line-height + bottom padding guarantees descenders (g, y) never clip */
+.center-name {
+  grid-area: 1 / 1;
+  margin: 0;
+  padding: 0.06em 0.16em 0.28em;
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, min(4.5vw, 6vh), 3.05rem);
+  font-weight: 500;
+  line-height: 1.32;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  color: var(--text-ivory);
+  background: linear-gradient(
+    180deg,
+    #faf5ea 15%,
+    #e2cca0 68%,
+    #b6965d 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: brightness(calc(0.9 + var(--crest-t) * 0.2));
+}
+
+.name-true {
+  user-select: none;
+  -webkit-user-select: none;
+  background: linear-gradient(
+    180deg,
+    #fff8e7 12%,
+    #edd7a4 64%,
+    #c6a364 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.name-reveal[data-state="revealed"] .name-true {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Zero rectangular ::selection box — glowing gold text highlight only */
+.name-true::selection {
+  background: transparent;
+  color: #fff7e2;
+  -webkit-text-fill-color: #fff7e2;
+  text-shadow: 0 0 16px rgba(237, 215, 164, 0.85);
+}
+
+.name-veil {
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+  will-change: transform, mask-image;
+}
+
+.name-reveal[data-dir="ltr"] .name-veil {
+  transform: translateX(calc(var(--peel) * 6px)) skewX(calc(var(--peel) * -4deg));
+  mask-image: linear-gradient(
+    90deg,
+    transparent calc(var(--peel) * 100% - 8%),
+    rgba(0, 0, 0, 0.45) calc(var(--peel) * 100%),
+    #000 calc(var(--peel) * 100% + 7%)
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent calc(var(--peel) * 100% - 8%),
+    rgba(0, 0, 0, 0.45) calc(var(--peel) * 100%),
+    #000 calc(var(--peel) * 100% + 7%)
+  );
+}
+
+.name-reveal[data-dir="ltr"] .name-true {
+  mask-image: linear-gradient(
+    90deg,
+    #000 calc(var(--peel) * 100% - 6%),
+    rgba(0, 0, 0, 0.6) calc(var(--peel) * 100%),
+    transparent calc(var(--peel) * 100% + 7%)
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 calc(var(--peel) * 100% - 6%),
+    rgba(0, 0, 0, 0.6) calc(var(--peel) * 100%),
+    transparent calc(var(--peel) * 100% + 7%)
+  );
+}
+
+.name-reveal[data-dir="rtl"] .name-veil {
+  transform: translateX(calc(var(--peel) * -6px)) skewX(calc(var(--peel) * 4deg));
+  mask-image: linear-gradient(
+    90deg,
+    #000 calc(var(--cut) - 7%),
+    rgba(0, 0, 0, 0.45) var(--cut),
+    transparent calc(var(--cut) + 8%)
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 calc(var(--cut) - 7%),
+    rgba(0, 0, 0, 0.45) var(--cut),
+    transparent calc(var(--cut) + 8%)
+  );
+}
+
+.name-reveal[data-dir="rtl"] .name-true {
+  mask-image: linear-gradient(
+    90deg,
+    transparent calc(var(--cut) - 7%),
+    rgba(0, 0, 0, 0.6) var(--cut),
+    #000 calc(var(--cut) + 6%)
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent calc(var(--cut) - 7%),
+    rgba(0, 0, 0, 0.6) var(--cut),
+    #000 calc(var(--cut) + 6%)
+  );
+}
+
+.name-reveal[data-state="revealed"]:not(.is-peeling) .name-veil {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.name-reveal[data-state="revealed"]:not(.is-peeling) .name-true {
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+.name-seam {
+  position: absolute;
+  top: 12%;
+  bottom: 24%;
+  width: 2px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(237, 215, 164, 0.85) 35%,
+    rgba(255, 246, 218, 0.95) 50%,
+    rgba(237, 215, 164, 0.85) 65%,
+    transparent 100%
+  );
+  box-shadow: 0 0 14px rgba(237, 215, 164, 0.65);
+  transition: opacity 160ms ease;
+}
+
+.name-reveal[data-dir="ltr"] .name-seam {
+  left: calc(var(--peel) * 100%);
+  transform: translateX(-50%) rotate(-7deg);
+}
+
+.name-reveal[data-dir="rtl"] .name-seam {
+  left: var(--cut);
+  transform: translateX(-50%) rotate(7deg);
+}
+
+.name-reveal.is-peeling .name-seam {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Unselectable Signature & Fish-Shaped Question Mark
+   ========================================================================== */
+
+.center-signature {
+  margin: clamp(0.1rem, 0.5vh, 0.25rem) 0 0;
+  padding: 0.04em 0.1em 0.12em;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.05rem, min(2.3vw, 2.9vh), 1.45rem);
+  line-height: 1.35;
+  color: var(--gold-bright);
+  opacity: calc(0.84 + var(--crest-t) * 0.16);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sig-fish-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: -0.22em;
+  width: 0.78em;
+  height: 1.24em;
+  padding: 0;
+  margin: 0 0.03em 0 0.06em;
+  border: none;
+  background: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transform-origin: 50% 44%;
+  transition: transform 200ms ease, opacity 220ms ease, width 280ms ease;
+}
+
+.sig-fish-btn:hover {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 8px rgba(237, 215, 164, 0.45));
+}
+
+.sig-fish-btn:focus-visible {
+  outline: 1.5px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.sig-fish-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.sig-fish-btn.is-wiggling-1 {
+  animation: fish-i-wiggle-1 420ms ease-in-out;
+}
+
+.sig-fish-btn.is-wiggling-2 {
+  animation: fish-i-wiggle-2 460ms ease-in-out;
+}
+
+.sig-fish-btn.is-wiggling-3 {
+  animation: fish-i-wiggle-3 520ms ease-in-out;
+}
+
+.sig-fish-btn.is-fallen {
+  opacity: 0;
+  pointer-events: none;
+  width: 0.44em;
+}
+
+@keyframes fish-i-wiggle-1 {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-14deg) translateY(1px);
+  }
+  55% {
+    transform: rotate(12deg) translateY(2px);
+  }
+  80% {
+    transform: rotate(-6deg);
+  }
+}
+
+@keyframes fish-i-wiggle-2 {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(2px);
+  }
+  20% {
+    transform: rotate(20deg) translateY(4px);
+  }
+  45% {
+    transform: rotate(-22deg) translateY(3px);
+  }
+  70% {
+    transform: rotate(14deg) translateY(5px);
+  }
+}
+
+@keyframes fish-i-wiggle-3 {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(3px);
+  }
+  16% {
+    transform: rotate(-28deg) translateY(5px);
+  }
+  36% {
+    transform: rotate(26deg) translateY(6px);
+  }
+  56% {
+    transform: rotate(-22deg) translateY(5px);
+  }
+  76% {
+    transform: rotate(18deg) translateY(7px);
+  }
+}
+
+/* ==========================================================================
+   Elevated Bottom Ledge, Falling Fish & Interactive Stage Cat
+   ========================================================================== */
+
+.sanctuary-ledge {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(24px, 5vh, 46px);
+  width: min(74vw, 520px);
+  transform: translate(-50%, 16px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+  user-select: none;
+  transition: opacity 580ms ease, transform 640ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sanctuary-ledge.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.ledge-top-rim {
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(212, 180, 117, 0.28) 16%,
+    rgba(237, 215, 164, 0.72) 50%,
+    rgba(212, 180, 117, 0.28) 84%,
+    transparent 100%
+  );
+}
+
+.ledge-shadow {
+  height: 18px;
+  background: radial-gradient(
+    ellipse 66% 100% at 50% 0%,
+    rgba(212, 180, 117, 0.14) 0%,
+    rgba(10, 9, 14, 0.65) 55%,
+    transparent 100%
+  );
+}
+
+.falling-prop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  z-index: 5;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.falling-prop svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.falling-prop--fish {
+  width: 34px;
+  height: 22px;
+}
+
+.falling-prop--shrimp {
+  width: 34px;
+  height: 30px;
+}
+
+.falling-prop--crab {
+  width: 36px;
+  height: 30px;
+}
+
+.falling-prop--scallop {
+  width: 32px;
+  height: 28px;
+}
+
+.falling-prop--can {
+  width: 34px;
+  height: 30px;
+}
+
+.stage-cat {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 102px;
+  height: 75px;
+  z-index: 6;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  transform-origin: 50% 82%;
+  will-change: transform;
+}
+
+.stage-cat.is-dragging {
+  cursor: grabbing;
+}
+
+.stage-cat.is-escaping {
+  z-index: 9;
+  pointer-events: none;
+}
+
+.stage-cat-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* ==========================================================================
+   Responsive Adjustments
+   ========================================================================== */
+
+@media (max-width: 820px) {
+  .flora-layer {
+    width: 82vw;
+    opacity: 0.65;
+  }
+
+  .crest-svg {
+    width: clamp(185px, min(54vw, 34vh), 275px);
+    height: clamp(185px, min(54vw, 34vh), 275px);
+    opacity: calc(0.76 + var(--crest-t) * 0.24);
+  }
+}
