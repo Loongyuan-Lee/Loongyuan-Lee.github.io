@@ -3308,11 +3308,126 @@
     stageCat.addEventListener("pointercancel", releaseCat);
   }
 
+  function setupBackgroundAudio() {
+    const audio = document.getElementById("bgm-audio");
+    const toggleBtn = document.getElementById("audio-toggle");
+    if (!audio || !toggleBtn) return;
+
+    if (config.bgmUrl && audio.getAttribute("src") !== config.bgmUrl) {
+      audio.src = config.bgmUrl;
+    }
+
+    audio.loop = true;
+    audio.volume = 0.72;
+    audio.muted = false;
+
+    let userMuted = false;
+    let unlockBound = false;
+    const unlockEvents = ["pointerdown", "keydown", "touchstart", "click", "wheel"];
+
+    function syncAudioUI() {
+      const isPlaying = !audio.paused && !audio.muted && !userMuted;
+      toggleBtn.classList.toggle("is-playing", isPlaying);
+      toggleBtn.classList.toggle("is-muted", userMuted);
+      toggleBtn.classList.toggle("is-standby", !isPlaying && !userMuted);
+      toggleBtn.setAttribute("aria-pressed", String(userMuted));
+      toggleBtn.setAttribute(
+        "aria-label",
+        userMuted
+          ? "Unmute background music"
+          : isPlaying
+            ? "Mute background music"
+            : "Enable background music"
+      );
+      toggleBtn.title = userMuted
+        ? "Muted — click to unmute"
+        : isPlaying
+          ? "Playing — click to mute"
+          : "Click to play / mute";
+    }
+
+    function removeUnlockListeners() {
+      if (!unlockBound) return;
+      unlockBound = false;
+      unlockEvents.forEach((evt) => {
+        window.removeEventListener(evt, handleFirstGesture, { capture: true });
+      });
+    }
+
+    function tryPlayAudio() {
+      if (userMuted) return;
+      audio.muted = false;
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise
+          .then(() => {
+            removeUnlockListeners();
+            syncAudioUI();
+          })
+          .catch(() => {
+            syncAudioUI();
+          });
+      } else {
+        removeUnlockListeners();
+        syncAudioUI();
+      }
+    }
+
+    function handleFirstGesture(e) {
+      if (userMuted) {
+        removeUnlockListeners();
+        return;
+      }
+      if (e && toggleBtn.contains(e.target)) return;
+      tryPlayAudio();
+    }
+
+    function bindUnlockListeners() {
+      if (unlockBound) return;
+      unlockBound = true;
+      unlockEvents.forEach((evt) => {
+        window.addEventListener(evt, handleFirstGesture, {
+          capture: true,
+          passive: true,
+        });
+      });
+    }
+
+    toggleBtn.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+    });
+
+    toggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const currentlyPlaying = !audio.paused && !audio.muted && !userMuted;
+      if (currentlyPlaying) {
+        userMuted = true;
+        audio.muted = true;
+        audio.pause();
+        removeUnlockListeners();
+        syncAudioUI();
+      } else {
+        userMuted = false;
+        audio.muted = false;
+        tryPlayAudio();
+      }
+    });
+
+    ["play", "pause", "volumechange", "ended"].forEach((evt) => {
+      audio.addEventListener(evt, syncAudioUI);
+    });
+
+    syncAudioUI();
+    bindUnlockListeners();
+    tryPlayAudio();
+  }
+
   function init() {
     hydrateIdentity();
     setupPeelableName();
     setupNatureCanvas();
     setupFishAndCatStory();
+    setupBackgroundAudio();
   }
 
   if (document.readyState === "loading") {

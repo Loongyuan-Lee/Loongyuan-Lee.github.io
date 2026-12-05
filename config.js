@@ -7,6 +7,7 @@ window.SITE_CONFIG = {
   pageDescription: "Who was I?",
 
   monogram: "LL",
+  bgmUrl: "./assets/who-was-i.mp3",
 
   centerpiece: {
     avatarUrl: "https://avatars.githubusercontent.com/u/112092173?v=4",
