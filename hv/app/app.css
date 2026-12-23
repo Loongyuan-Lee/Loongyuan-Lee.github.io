@@ -84,12 +84,41 @@ html,
 body {
   margin: 0;
   padding: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
   background: var(--bg);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   font-size: 15px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+}
+
+.app-shell,
+.topbar,
+.main-layout,
+.sidebar,
+.content-area,
+.card,
+.q-card,
+.kpi-grid,
+.roadmap-grid,
+.toolbar-card,
+.cheatsheet-card,
+.batch-action-bar,
+.single-nav-bar,
+.exam-layout,
+.exam-sheet-card,
+.exam-setup-grid,
+.zone-bars-grid {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.label-mobile {
+  display: none;
 }
 
 button,
@@ -790,6 +819,12 @@ html[data-theme="dark"] .segmented button.active {
   color: var(--correct);
 }
 
+.auto-next-btn.active {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+
 /* 批处理行动条 */
 .batch-action-bar {
   display: flex;
@@ -1473,26 +1508,43 @@ html[data-theme="dark"] .toast {
 /* 响应式（平板与窄屏） */
 @media (max-width: 1024px) {
   .main-layout {
-    grid-template-columns: 1fr;
-    padding: 12px 14px 40px;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    padding: 12px 12px 40px;
+    gap: 12px;
   }
 
   .sidebar {
     position: static;
-    padding: 10px;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    padding: 8px 10px;
   }
 
   .nav-list {
+    display: flex;
     flex-direction: row;
+    flex-wrap: nowrap;
+    width: 100%;
+    max-width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
     gap: 6px;
-    padding-bottom: 4px;
+    padding-bottom: 2px;
+  }
+
+  .nav-list::-webkit-scrollbar {
+    display: none;
   }
 
   .nav-item {
     width: auto;
     flex-shrink: 0;
     padding: 8px 10px;
+    font-size: 13.5px;
   }
 
   .nav-divider,
@@ -1501,7 +1553,7 @@ html[data-theme="dark"] .toast {
   }
 
   .exam-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .exam-sheet-card {
@@ -1509,33 +1561,193 @@ html[data-theme="dark"] .toast {
   }
 }
 
-@media (max-width: 640px) {
-  body {
-    overflow-x: hidden;
-  }
-
+@media (max-width: 768px) {
   .topbar {
     position: static;
+    width: 100%;
     padding: 10px 12px;
+    flex-direction: column;
+    align-items: stretch;
     gap: 8px;
   }
 
-  .topbar-left,
-  .topbar-right {
+  .topbar-left {
     width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .brand {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .brand-text {
+    min-width: 0;
+  }
+
+  .brand-title {
+    font-size: 15.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sprint-timer-box {
+    flex-shrink: 0;
+    padding: 4px 8px;
+    gap: 6px;
+  }
+
+  .timer-display {
+    font-size: 14px;
+  }
+
+  .topbar-center {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex: none;
+  }
+
+  .topbar-actions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+
+  .topbar-actions .btn {
+    width: 100%;
+    min-width: 0;
+    font-size: 12px;
+    padding: 6px 4px;
+  }
+
+  .label-desktop {
+    display: none;
+  }
+
+  .label-mobile {
+    display: inline;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .kpi-grid .kpi-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .roadmap-grid,
+  .exam-setup-grid,
+  .zone-bars-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .controls-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .controls-group {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .search-input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .segmented {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .segmented button {
+    flex: 1 1 auto;
+    padding: 7px 6px;
+    font-size: 12.5px;
+  }
+
+  .batch-action-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .batch-btns {
+    width: 100%;
+    display: flex;
     flex-wrap: wrap;
     gap: 8px;
   }
 
-  .brand-title {
-    font-size: 16px;
+  .batch-btns .btn {
+    flex: 1 1 auto;
+    min-height: 40px;
+  }
+
+  .single-nav-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .single-nav-bar .controls-group {
+    width: 100%;
+    display: flex;
+    gap: 8px;
+  }
+
+  .single-nav-bar .btn {
+    min-height: 46px;
+    font-size: 15px;
+    flex: 1;
+  }
+
+  .history-table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 640px) {
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 17px;
   }
 
   .brand-sub {
-    font-size: 12px;
+    display: none;
   }
 
-  .q-card {
+  .card {
+    padding: 14px 12px;
+  }
+
+  .pill {
+    max-width: 100%;
+    white-space: normal;
+    text-align: left;
+  }
+
+  .q-card,
+  .single-card {
     padding: 14px 12px;
   }
 
@@ -1544,41 +1756,51 @@ html[data-theme="dark"] .toast {
     gap: 6px;
   }
 
-  .q-stem {
-    font-size: 16px;
+  .q-stem,
+  .single-card .q-stem {
+    font-size: 17px;
     line-height: 1.65;
+    word-break: break-word;
   }
 
   .batch-options-judge {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
   .batch-options-single {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
 
-  .opt-btn {
-    min-height: 44px;
-    padding: 10px 12px;
-    font-size: 15px;
+  .opt-btn,
+  .single-options .opt-btn {
+    min-height: 48px;
+    padding: 12px 14px;
+    font-size: 16px;
     line-height: 1.45;
+    width: 100%;
+  }
+
+  .q-img,
+  .q-img-single {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .exam-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
   .form-grid-2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .single-card {
-    padding: 16px 14px;
-  }
-
-  .modal-card,
-  .modal-dialog {
+  .modal-panel {
     width: calc(100vw - 20px);
+    max-width: calc(100vw - 20px);
     max-height: 88vh;
   }
 }

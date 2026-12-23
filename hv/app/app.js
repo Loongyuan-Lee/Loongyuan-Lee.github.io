@@ -25,6 +25,14 @@
 
   // 内存降级存储（若浏览器禁用 localStorage）
   let memoryStorageFallback = null;
+  let autoNextTimer = null;
+
+  function cancelAutoNext() {
+    if (autoNextTimer !== null) {
+      window.clearTimeout(autoNextTimer);
+      autoNextTimer = null;
+    }
+  }
 
   function createDefaultState() {
     return {
@@ -35,6 +43,9 @@
       hardBookmarks: [],
       wrongFurnace: {},
       furnaceAutoRemove: true,
+      settings: {
+        autoNextOnCorrect: true
+      },
       stats: {
         totalAttempts: 0,
         totalCorrect: 0
@@ -72,6 +83,12 @@
           parsed.wrongFurnace && typeof parsed.wrongFurnace === "object" ? parsed.wrongFurnace : {},
         furnaceAutoRemove:
           typeof parsed.furnaceAutoRemove === "boolean" ? parsed.furnaceAutoRemove : true,
+        settings: {
+          autoNextOnCorrect:
+            parsed.settings && typeof parsed.settings.autoNextOnCorrect === "boolean"
+              ? parsed.settings.autoNextOnCorrect
+              : true
+        },
         stats: {
           totalAttempts:
             parsed.stats && typeof parsed.stats.totalAttempts === "number" ? parsed.stats.totalAttempts : 0,
@@ -349,7 +366,10 @@
     document.documentElement.setAttribute("data-theme", state.theme);
     const btn = document.getElementById("toggleThemeBtn");
     if (btn) {
-      btn.textContent = state.theme === "dark" ? "☀️ 浅色模式" : "🌙 夜间模式";
+      btn.innerHTML =
+        state.theme === "dark"
+          ? '<span class="label-desktop">☀️ 浅色模式</span><span class="label-mobile">☀️ 浅色</span>'
+          : '<span class="label-desktop">🌙 夜间模式</span><span class="label-mobile">🌙 夜间</span>';
     }
   }
 
@@ -731,6 +751,7 @@
 
   // 视图切换
   function switchView(viewName) {
+    cancelAutoNext();
     ui.view = viewName;
     ui.pendingFurnaceCleared = {};
     if (viewName === "water_bookmarks" || viewName === "wrong_furnace") {
@@ -1237,7 +1258,15 @@
       "</div>";
 
     const reciteLabel = viewKey === "water" ? "👁️ 极速背题模式" : "👁️ 背题看答案";
+    const autoNextOn = !state.settings || state.settings.autoNextOnCorrect !== false;
+    const autoNextBtnHtml =
+      '<button type="button" class="btn btn-sm auto-next-btn' +
+      (autoNextOn ? " active" : "") +
+      '" data-action="toggle-auto-next">' +
+      (autoNextOn ? "⚡ 答对0.5s自动下题：开" : "⚡ 自动下题：关") +
+      "</button>";
     const extraBtnsHtml =
+      autoNextBtnHtml +
       (viewKey === "water_bookmarks"
         ? '<button type="button" class="btn btn-sm btn-soft" data-action="redrill-all">🔄 一键全部重刷</button>'
         : "") +
@@ -1561,6 +1590,7 @@
   }
 
   function startMockExam(mode) {
+    cancelAutoNext();
     stopExamTimer();
     const questions = pickExamQuestions(mode);
     if (!questions || questions.length === 0) {
@@ -2117,6 +2147,7 @@
         ui.answers = {};
         ui.pendingFurnaceCleared = {};
         ui.singleQueues = {};
+        cancelAutoNext();
         renderMain();
         if (statusEl) {
           statusEl.textContent = "✅ 恢复成功！已加载 " + passedSet.size + " 道通关题与 " + Object.keys(state.wrongFurnace).length + " 道熔炉错题。";
@@ -2140,6 +2171,7 @@
       if (hint) hint.classList.remove("hidden");
       return;
     }
+    cancelAutoNext();
     const keepTheme = state.theme;
     state = createDefaultState();
     state.theme = keepTheme;
@@ -2161,6 +2193,86 @@
     closeModal("backupModal");
     renderMain();
     showToast("🗑️ 已清空全部刷题进度");
+  }
+
+  function handleAnswerAndAutoNext(qid, optIdx) {
+    const viewKey = ui.view;
+    const zs = ui.zoneState[viewKey];
+    cancelAutoNext();
+    const res = gradeQuestion(qid, optIdx, viewKey);
+    refreshDrillContentOnly();
+
+    const autoNextOn = !state.settings || state.settings.autoNextOnCorrect !== false;
+    if (!res || !res.isCorrect || !autoNextOn || !zs || zs.recite) {
+      return;
+    }
+
+    if (zs.mode === "single") {
+      const expectedView = viewKey;
+      const expectedIndex = zs.index;
+      autoNextTimer = window.setTimeout(function () {
+        autoNextTimer = null;
+        if (ui.view !== expectedView) return;
+        const curZs = ui.zoneState[expectedView];
+        if (!curZs || curZs.mode !== "single" || curZs.index !== expectedIndex) return;
+        const qArr = ui.singleQueues[expectedView] || [];
+        if (curZs.index + 1 < qArr.length) {
+          curZs.index += 1;
+          refreshDrillContentOnly();
+        } else {
+          showToast("🎉 本组已刷到最后一题！");
+        }
+      }, 500);
+      return;
+    }
+
+    if (zs.mode === "batch") {
+      const expectedView = viewKey;
+      const expectedPage = zs.page;
+      autoNextTimer = window.setTimeout(function () {
+        autoNextTimer = null;
+        if (ui.view !== expectedView) return;
+        const curZs = ui.zoneState[expectedView];
+        if (!curZs || curZs.mode !== "batch" || curZs.page !== expectedPage) return;
+        const bodyEl = document.getElementById("drillBody");
+        if (!bodyEl) return;
+        const cards = Array.prototype.slice.call(bodyEl.querySelectorAll(".q-card"));
+        if (cards.length === 0) return;
+
+        let curPos = -1;
+        for (let i = 0; i < cards.length; i++) {
+          if (cards[i].getAttribute("data-qid") === String(qid)) {
+            curPos = i;
+            break;
+          }
+        }
+        let nextUnanswered = null;
+        for (let i = curPos + 1; i < cards.length; i++) {
+          if (!cards[i].classList.contains("state-correct") && !cards[i].classList.contains("state-wrong")) {
+            nextUnanswered = cards[i];
+            break;
+          }
+        }
+        if (nextUnanswered) {
+          const rect = nextUnanswered.getBoundingClientRect();
+          if (rect.top > window.innerHeight * 0.72 || rect.bottom > window.innerHeight) {
+            nextUnanswered.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+          return;
+        }
+        const allCorrect = cards.every(function (c) { return c.classList.contains("state-correct"); });
+        if (allCorrect) {
+          const bars = bodyEl.querySelectorAll(".batch-action-bar");
+          const bottomBar = bars.length > 0 ? bars[bars.length - 1] : null;
+          if (bottomBar) {
+            const bRect = bottomBar.getBoundingClientRect();
+            if (bRect.bottom > window.innerHeight || bRect.top < 0) {
+              bottomBar.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+          }
+        }
+      }, 420);
+    }
   }
 
   // ==================== 事件委派 ====================
@@ -2196,6 +2308,7 @@
       return;
     }
     if (action === "set-subgroup" && zs) {
+      cancelAutoNext();
       zs.subgroup = actionEl.getAttribute("data-subgroup") || "ALL";
       zs.page = 0;
       zs.index = 0;
@@ -2205,6 +2318,7 @@
       return;
     }
     if (action === "set-bm-scope" && zs) {
+      cancelAutoNext();
       zs.scope = actionEl.getAttribute("data-scope") || "water";
       zs.page = 0;
       zs.index = 0;
@@ -2213,6 +2327,7 @@
       return;
     }
     if (action === "set-filter" && zs) {
+      cancelAutoNext();
       zs.filter = actionEl.getAttribute("data-filter") || "unpassed";
       zs.page = 0;
       zs.index = 0;
@@ -2222,6 +2337,7 @@
       return;
     }
     if (action === "set-mode" && zs) {
+      cancelAutoNext();
       const mode = actionEl.getAttribute("data-mode") || "single";
       const size = parseInt(actionEl.getAttribute("data-size") || "10", 10);
       zs.mode = mode;
@@ -2234,11 +2350,22 @@
       return;
     }
     if (action === "toggle-recite" && zs) {
+      cancelAutoNext();
       zs.recite = !zs.recite;
       renderMain();
       return;
     }
+    if (action === "toggle-auto-next") {
+      cancelAutoNext();
+      if (!state.settings) state.settings = { autoNextOnCorrect: true };
+      state.settings.autoNextOnCorrect = !state.settings.autoNextOnCorrect;
+      saveState();
+      renderMain();
+      showToast(state.settings.autoNextOnCorrect ? "⚡ 已开启：答对 0.5 秒自动下一题" : "⏸️ 已关闭自动下一题");
+      return;
+    }
     if (action === "redrill-all" && viewKey === "water_bookmarks") {
+      cancelAutoNext();
       clearViewAnswers("water_bookmarks");
       zs.page = 0;
       zs.index = 0;
@@ -2248,6 +2375,7 @@
       return;
     }
     if (action === "redrill-furnace" && viewKey === "wrong_furnace") {
+      cancelAutoNext();
       ui.pendingFurnaceCleared = {};
       clearViewAnswers("wrong_furnace");
       zs.page = 0;
@@ -2266,8 +2394,7 @@
     if (action === "answer-q") {
       const qid = actionEl.getAttribute("data-qid");
       const optIdx = parseInt(actionEl.getAttribute("data-opt"), 10);
-      gradeQuestion(qid, optIdx, viewKey);
-      refreshDrillContentOnly();
+      handleAnswerAndAutoNext(qid, optIdx);
       return;
     }
     if (action === "toggle-star") {
@@ -2301,6 +2428,7 @@
       return;
     }
     if (action === "batch-prev" && zs) {
+      cancelAutoNext();
       if (viewKey === "wrong_furnace") ui.pendingFurnaceCleared = {};
       zs.page = Math.max(0, zs.page - 1);
       refreshDrillContentOnly();
@@ -2308,6 +2436,7 @@
       return;
     }
     if (action === "batch-next" && zs) {
+      cancelAutoNext();
       if (viewKey === "wrong_furnace") ui.pendingFurnaceCleared = {};
       zs.page += 1;
       refreshDrillContentOnly();
@@ -2315,6 +2444,7 @@
       return;
     }
     if (action === "batch-pass-next" && zs) {
+      cancelAutoNext();
       const list = getZoneQuestions(viewKey, zs, false);
       const size = zs.batchSize || 10;
       const start = zs.page * size;
@@ -2372,17 +2502,20 @@
       return;
     }
     if (action === "single-prev" && zs) {
+      cancelAutoNext();
       zs.index = Math.max(0, zs.index - 1);
       refreshDrillContentOnly();
       return;
     }
     if (action === "single-next" && zs) {
+      cancelAutoNext();
       const qArr = ui.singleQueues[viewKey] || [];
       zs.index = Math.min(Math.max(0, qArr.length - 1), zs.index + 1);
       refreshDrillContentOnly();
       return;
     }
     if (action === "refresh-queue" && zs) {
+      cancelAutoNext();
       if (viewKey === "wrong_furnace") ui.pendingFurnaceCleared = {};
       zs.index = 0;
       rebuildSingleQueue(viewKey);
@@ -2463,6 +2596,7 @@
   // 搜索框输入防跳焦点
   function handleMainInput(e) {
     if (e.target && e.target.id === "drillSearchInput") {
+      cancelAutoNext();
       const viewKey = ui.view;
       const zs = ui.zoneState[viewKey];
       if (!zs) return;
@@ -2535,21 +2669,20 @@
 
     if (curQ.type === "judge" && (key === "1" || key === "2")) {
       e.preventDefault();
-      gradeQuestion(curQ.id, key === "1" ? 0 : 1, ui.view);
-      refreshDrillContentOnly();
+      handleAnswerAndAutoNext(curQ.id, key === "1" ? 0 : 1);
       return;
     }
     if (curQ.type === "single" && ["A", "B", "C", "D"].includes(upper)) {
       const optIdx = OPTION_LETTERS.indexOf(upper);
       if (optIdx < curQ.options.length) {
         e.preventDefault();
-        gradeQuestion(curQ.id, optIdx, ui.view);
-        refreshDrillContentOnly();
+        handleAnswerAndAutoNext(curQ.id, optIdx);
       }
       return;
     }
     if (key === "ArrowLeft") {
       e.preventDefault();
+      cancelAutoNext();
       if (zs.index > 0) {
         zs.index -= 1;
         refreshDrillContentOnly();
@@ -2558,6 +2691,7 @@
     }
     if (key === "ArrowRight" || key === "Enter") {
       e.preventDefault();
+      cancelAutoNext();
       if (zs.index < qArr.length - 1) {
         zs.index += 1;
         refreshDrillContentOnly();
