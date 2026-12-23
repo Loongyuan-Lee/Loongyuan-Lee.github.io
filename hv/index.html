@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>高压电工作业 · 理论一夜记（3小时90+离线冲刺台）</title>
+  <link rel="stylesheet" href="app/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部吸顶作战条 -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">⚡</span>
+          <div class="brand-text">
+            <h1 class="brand-title">高压电工 · 理论一夜记</h1>
+            <span class="brand-sub" id="sprintStageLabel">阶段一 · 水题极速扫过（建议25分钟）</span>
+          </div>
+        </div>
+        <div class="sprint-timer-box" aria-label="3小时冲刺倒计时">
+          <span class="timer-display" id="sprintTimerDisplay">03:00:00</span>
+          <div class="timer-btns">
+            <button type="button" class="btn btn-xs btn-primary" id="sprintToggleBtn">开始</button>
+            <button type="button" class="btn btn-xs btn-ghost" id="sprintResetBtn" title="重置为03:00:00">重置</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="global-progress-meta">
+          <span id="globalProgressText">已通关 0 / 0 (0%)</span>
+          <span class="accuracy-pill" id="globalAccuracyText">正确率 --</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="globalProgressTrack">
+          <div class="progress-fill" id="globalProgressBar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-sm btn-soft" id="openCheatsheetBtn">📖 口诀总表</button>
+        <button type="button" class="btn btn-sm btn-soft" id="openCustomBtn">➕ 补录微信错题</button>
+        <button type="button" class="btn btn-sm btn-soft" id="toggleThemeBtn">🌙 夜间模式</button>
+        <button type="button" class="btn btn-sm btn-soft" id="openBackupBtn">💾 备份/恢复</button>
+      </div>
+    </header>
+
+    <div class="main-layout">
+      <!-- 左侧导航栏 -->
+      <aside class="sidebar" id="sidebarNav" aria-label="冲刺分区导航">
+        <nav class="nav-list" id="navList">
+          <button type="button" class="nav-item active" data-view="overview">
+            <span class="nav-label">🏠 作战总览</span>
+            <span class="nav-badge" id="badge-overview">5阶段</span>
+          </button>
+          <button type="button" class="nav-item" data-view="water">
+            <span class="nav-label">🌊 水题速过区</span>
+            <span class="nav-badge" id="badge-water">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="numbers">
+            <span class="nav-label">🔢 数字死记专区</span>
+            <span class="nav-badge" id="badge-numbers">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="equipment">
+            <span class="nav-label">⚡ 设备原理与易混专区</span>
+            <span class="nav-badge" id="badge-equipment">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="traps">
+            <span class="nav-label">🚨 规程实操与陷阱专区</span>
+            <span class="nav-badge" id="badge-traps">0</span>
+          </button>
+          <div class="nav-divider"></div>
+          <button type="button" class="nav-item" data-view="water_bookmarks">
+            <span class="nav-label">⭐ 水题收藏</span>
+            <span class="nav-badge badge-star" id="badge-water_bookmarks">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="wrong_furnace">
+            <span class="nav-label">🔥 错题熔炉</span>
+            <span class="nav-badge badge-danger" id="badge-wrong_furnace">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="mock_exam">
+            <span class="nav-label">📝 全真模拟考</span>
+            <span class="nav-badge badge-primary" id="badge-mock_exam">100题</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-tip">
+          <div class="sidebar-tip-title">⌨️ 单题快捷键</div>
+          <div class="sidebar-tip-grid">
+            <span><kbd>1</kbd>/<kbd>2</kbd> 判断</span>
+            <span><kbd>A</kbd>-<kbd>D</kbd> 单选</span>
+            <span><kbd>←</kbd>/<kbd>→</kbd> 切题</span>
+            <span><kbd>Enter</kbd> 下一题</span>
+            <span><kbd>S</kbd> 收藏</span>
+            <span><kbd>E</kbd> 解析</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 主内容区 -->
+      <main class="content-area" id="mainContent" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- 口诀总表弹窗 -->
+  <div class="modal-backdrop hidden" id="cheatsheetModal" role="dialog" aria-modal="true" aria-labelledby="cheatsheetModalTitle">
+    <div class="modal-panel modal-lg">
+      <div class="modal-header">
+        <h2 id="cheatsheetModalTitle">📖 高压电工 · 一页纸口诀总表 &amp; 20大高频陷阱</h2>
+        <button type="button" class="modal-close" data-close-modal="cheatsheetModal" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body" id="cheatsheetModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 补录微信错题弹窗 -->
+  <div class="modal-backdrop hidden" id="customModal" role="dialog" aria-modal="true" aria-labelledby="customModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="customModalTitle">➕ 补录微信错题（自动入错题熔炉）</h2>
+        <button type="button" class="modal-close" data-close-modal="customModal" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="customQuestionForm" class="custom-form">
+          <div class="form-row">
+            <label for="cqZone">所属分区</label>
+            <select id="cqZone" required>
+              <option value="traps">🚨 规程实操与陷阱专区</option>
+              <option value="numbers">🔢 数字死记专区</option>
+              <option value="equipment">⚡ 设备原理与易混专区</option>
+              <option value="water">🌊 水题速过区</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="cqType">题目类型</label>
+            <select id="cqType" required>
+              <option value="judge">判断题</option>
+              <option value="single">单选题</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="cqStem">题干内容 <span class="req">*</span></label>
+            <textarea id="cqStem" rows="3" placeholder="粘贴或输入微信错题/新题题干..." required></textarea>
+          </div>
+          <div id="cqOptionsWrap" class="hidden">
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="cqOptA">选项 A <span class="req">*</span></label>
+                <input type="text" id="cqOptA" placeholder="选项 A 内容">
+              </div>
+              <div class="form-row">
+                <label for="cqOptB">选项 B <span class="req">*</span></label>
+                <input type="text" id="cqOptB" placeholder="选项 B 内容">
+              </div>
+              <div class="form-row">
+                <label for="cqOptC">选项 C <span class="req">*</span></label>
+                <input type="text" id="cqOptC" placeholder="选项 C 内容">
+              </div>
+              <div class="form-row">
+                <label for="cqOptD">选项 D（可选）</label>
+                <input type="text" id="cqOptD" placeholder="留空则为三选一">
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="cqAnswer">正确答案</label>
+            <select id="cqAnswer" required>
+              <option value="0">正确</option>
+              <option value="1">错误</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="cqExp">解析 / 记忆口诀（可选）</label>
+            <textarea id="cqExp" rows="2" placeholder="记下为什么错、避坑点或口诀..."></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost" data-close-modal="customModal">取消</button>
+            <button type="submit" class="btn btn-primary">💾 保存并加入错题熔炉</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 备份与恢复弹窗 -->
+  <div class="modal-backdrop hidden" id="backupModal" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="backupModalTitle">💾 进度备份 / 恢复 / 重置</h2>
+        <button type="button" class="modal-close" data-close-modal="backupModal" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body backup-body">
+        <div class="backup-card">
+          <h3>📤 导出本地备份</h3>
+          <p>将当前全部已通关题、水题收藏、错题熔炉、补录题与模考记录导出为 JSON 文件，换浏览器或重装可随时恢复。</p>
+          <button type="button" class="btn btn-primary" id="exportBackupBtn">⬇️ 导出进度 JSON 文件</button>
+        </div>
+
+        <div class="backup-card">
+          <h3>📥 导入恢复进度</h3>
+          <p>选择之前导出的 <code>.json</code> 备份文件，立即恢复全部记录。</p>
+          <div class="import-row">
+            <input type="file" id="importBackupFile" accept=".json,application/json">
+          </div>
+          <div class="import-status" id="importBackupStatus"></div>
+        </div>
+
+        <div class="backup-card backup-danger">
+          <h3>⚠️ 重置全部冲刺进度</h3>
+          <p>清空已通关记录、收藏、错题熔炉与模考历史（不可撤销，建议先导出备份）。</p>
+          <div class="reset-confirm-row">
+            <button type="button" class="btn btn-danger" id="resetProgressBtn">🗑️ 重置全部进度</button>
+            <span class="reset-hint hidden" id="resetConfirmHint">再次点击红色按钮确认清空！</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 图片放大弹窗 -->
+  <div class="modal-backdrop hidden" id="lightboxModal" role="dialog" aria-modal="true" aria-label="题目配图放大查看">
+    <div class="lightbox-wrap">
+      <button type="button" class="lightbox-close" data-close-modal="lightboxModal" aria-label="关闭放大图">✕</button>
+      <img id="lightboxImg" src="" alt="题目配图大图">
+      <div class="lightbox-caption">点击空白处或按 Esc 退出放大</div>
+    </div>
+  </div>
+
+  <!-- Toast 提示容器 -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- 纯离线本地脚本按序加载 -->
+  <script src="data/classified_bank.js"></script>
+  <script src="app/cheatsheet.js"></script>
+  <script src="app/app.js"></script>
+</body>
+</html>
